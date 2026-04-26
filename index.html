@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AquaDigital 7 Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #5e17eb;
+            --secondary: #4361ee;
+            --dark-bg: #0d0914;
+            --card-bg: #1e142d;
+            --text: #ffffff;
+            --admin: #ffd700;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+
+        body {
+            background-color: var(--dark-bg);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* SIDEBAR SETTINGS (Kushoto Pembeni) */
+        #sidebar {
+            position: fixed; left: -280px; top: 0; width: 280px; height: 100%;
+            background: #150a24; z-index: 1000; transition: 0.3s; padding: 30px 20px;
+            border-right: 2px solid var(--primary);
+        }
+        #sidebar.active { left: 0; }
+        .sidebar-item { padding: 15px; border-bottom: 1px solid #333; cursor: pointer; }
+        .sidebar-item:hover { background: var(--primary); border-radius: 10px; }
+
+        /* APP HEADER */
+        .header {
+            padding: 15px; background: #1a0b2e; display: flex; 
+            align-items: center; border-bottom: 1px solid #333;
+            position: sticky; top: 0; z-index: 100;
+        }
+
+        .container { max-width: 500px; margin: 0 auto; padding: 15px; }
+
+        .card {
+            background: var(--card-bg); border-radius: 20px; padding: 20px;
+            margin-bottom: 20px; border: 1px solid #333; box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+        }
+
+        /* INPUTS */
+        input, select {
+            width: 100%; padding: 15px; margin-bottom: 12px;
+            border-radius: 12px; border: 1px solid #444;
+            background: #fff; color: #000; font-size: 1rem;
+        }
+
+        .btn {
+            width: 100%; padding: 15px; border-radius: 12px; border: none;
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            color: white; font-weight: bold; cursor: pointer; font-size: 1rem;
+        }
+
+        /* CATEGORIES (Zote 20+) */
+        .cat-grid {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+            margin-top: 15px;
+        }
+        .cat-item {
+            background: #2a1b3d; padding: 10px 5px; border-radius: 10px;
+            font-size: 0.7rem; text-align: center; border: 1px solid #444;
+            color: #ddd;
+        }
+
+        /* GATE SCREEN */
+        #gate { 
+            position: fixed; top:0; left:0; width:100%; height:100%; 
+            background: var(--dark-bg); display: flex; flex-direction: column;
+            justify-content: center; align-items: center; z-index: 2000;
+        }
+
+        #admin-panel { display: none; border: 2px solid var(--admin); margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+<div id="gate">
+    <h1 style="font-size: 4.5rem; color: var(--primary); font-weight: 800;">AD7</h1>
+    <p style="margin-bottom: 30px; color: #888;">Sajili Profaili Yako ya Kidijitali</p>
+    <div style="width: 85%; max-width: 350px;">
+        <input type="text" id="uName" placeholder="Andika Jina Lako hapa...">
+        <button class="btn" onclick="launchApp()">Ingia Ndani</button>
+    </div>
+</div>
+
+<div id="sidebar">
+    <h2 style="margin-bottom: 25px; color: var(--secondary);">Settings ⚙️</h2>
+    <div class="sidebar-item" onclick="toggleMenu()">🏠 Home Page</div>
+    <div class="sidebar-item" onclick="openModerator()" style="color: var(--admin);">🛡️ Moderator Mode</div>
+    <div class="sidebar-item" onclick="window.location.href='tel:0628656146'">📞 Support (Admin)</div>
+    <div class="sidebar-item" onclick="location.reload()">🔄 Refresh App</div>
+</div>
+
+<div id="app-body" style="display:none;">
+    <div class="header">
+        <span onclick="toggleMenu()" style="font-size: 2.2rem; cursor:pointer; margin-right: 15px;">☰</span>
+        <h2 style="flex:1; letter-spacing: 1px;">AquaDigital 7</h2>
+        <span id="mod-indicator" style="display:none;">🛡️</span>
+    </div>
+
+    <div class="container">
+        <div class="card">
+            <h3 style="margin-bottom: 12px; font-size: 1.1rem;">Tafuta kwa Category (20+)</h3>
+            <input type="text" placeholder="Tafuta duka au bidhaa...">
+            <div class="cat-grid" id="catGrid">
+                </div>
+        </div>
+
+        <div id="admin-panel" class="card">
+            <h3 style="color: var(--admin); margin-bottom: 10px;">Moderator Mode Active</h3>
+            <p style="font-size: 0.85rem; margin-bottom: 15px;">Unaweza kufuta au kuhariri maudhui yoyote sasa.</p>
+            <button class="btn" style="background: var(--admin); color: #000;">Manage Posts</button>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-bottom: 15px;">Post Bidhaa Yako 📸</h3>
+            <input type="text" id="itemName" placeholder="Jina la Bidhaa">
+            <input type="number" placeholder="Bei (Tsh)">
+            <select id="itemSelect"></select>
+            <p style="font-size: 0.8rem; margin-bottom: 8px;">Chagua Picha:</p>
+            <input type="file" accept="image/*">
+            <button class="btn" onclick="alert('Imepokelewa na AD7!')">Post Sasa</button>
+        </div>
+
+        <div style="text-align: center; opacity: 0.4; font-size: 0.8rem; padding: 20px;">
+            AquaDigital 7 © 2026 | Admin: 0628656146
+        </div>
+    </div>
+</div>
+
+<script>
+    const categories = [
+        "Cloth", "Food", "Bar", "Shoes", "Beach", "Salon", "Gym", "Drinks", 
+        "Phones", "Hardware", "Boutique", "Pharmacy", "Stationery", "Cinema", 
+        "Car Wash", "Music", "Garden", "Jewelry", "Furniture", "Electronics", "Other"
+    ];
+
+    function launchApp() {
+        const name = document.getElementById('uName').value;
+        if(name.length > 1) {
+            document.getElementById('gate').style.display = 'none';
+            document.getElementById('app-body').style.display = 'block';
+            renderCategories();
+        } else {
+            alert("Tafadhali andika jina lako!");
+        }
+    }
+
+    function renderCategories() {
+        const grid = document.getElementById('catGrid');
+        const select = document.getElementById('itemSelect');
+        grid.innerHTML = "";
+        select.innerHTML = "";
+
+        categories.forEach(c => {
+            grid.innerHTML += `<div class="cat-item">${c}</div>`;
+            select.innerHTML += `<option value="${c}">${c}</option>`;
+        });
+    }
+
+    function toggleMenu() {
+        document.getElementById('sidebar').classList.toggle('active');
+    }
+
+    function openModerator() {
+        let pin = prompt("Ingiza Moderator PIN (Default: ****):");
+        if(pin === "0628") {
+            document.getElementById('admin-panel').style.display = 'block';
+            document.getElementById('mod-indicator').style.display = 'block';
+            toggleMenu();
+            alert("🛡️ Moderator Mode Imewashwa!");
+        } else {
+            alert("PIN siyo sahihi!");
+        }
+    }
+</script>
+</body>
+</html>
+<input >
